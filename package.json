@@ -12,6 +12,7 @@
     "vite": "^8.4.5"
   },
   "dependencies": {
-    "@mediapipe/tasks-vision": "^1.5.0"
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "three": "^0.188.0"
   }
 }
