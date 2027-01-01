@@ -1,12 +1,21 @@
 
 import * as THREE from 'three'
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
-// 1. Create scene
+// 1. Convert MediaPipe coordinates into Three.js coordinates
+function mapLandmarkToThree(landmark) {
+  return new THREE.Vector3(
+    (landmark.x - 0.5) * 4,
+    (0.5 - landmark.y) * 4,
+    -landmark.z * 4
+  )
+}
+
+// 2. Create scene
 const scene = new THREE.Scene()
 scene.background = new THREE.Color(0x101820)
 
-// 2. Camera
+// 3. Camera
 const camera = new THREE.PerspectiveCamera(
   45,
   window.innerWidth / window.innerHeight,
@@ -16,17 +25,17 @@ const camera = new THREE.PerspectiveCamera(
 
 camera.position.set(0, 0, 7)
 
-// 3. Renderer
+// 4. Renderer
 const renderer = new THREE.WebGLRenderer({ antialias: true })
 renderer.setSize(window.innerWidth, window.innerHeight)
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 document.body.appendChild(renderer.domElement)
 
-// 4. Camera controls
+// 5. Camera controls
 const controls = new OrbitControls(camera, renderer.domElement)
 controls.enableDamping = true
 
-// 5. Lighting
+// 6. Lighting
 const ambientLight = new THREE.AmbientLight(0xffffff, 1.5)
 scene.add(ambientLight)
 
@@ -34,7 +43,7 @@ const directionalLight = new THREE.DirectionalLight(0xffffff, 2)
 directionalLight.position.set(3, 5, 5)
 scene.add(directionalLight)
 
-// 6. Hand model group
+// 7. Hand model group
 const hand = new THREE.Group()
 scene.add(hand)
 
@@ -50,7 +59,7 @@ const jointMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.4
 })
 
-// Create a bone between two 3D points
+// 8. Create a bone between two 3D points
 function createBone(start, end, radius = 0.065) {
   const direction = new THREE.Vector3().subVectors(end, start)
   const length = direction.length()
@@ -74,7 +83,7 @@ function createBone(start, end, radius = 0.065) {
   hand.add(bone)
 }
 
-// Create a joint
+// 9. Create a joint
 function createJoint(position, radius = 0.09) {
   const geometry = new THREE.SphereGeometry(radius, 16, 16)
   const joint = new THREE.Mesh(geometry, jointMaterial)
@@ -83,7 +92,7 @@ function createJoint(position, radius = 0.09) {
   hand.add(joint)
 }
 
-// 7. Create the 8 carpal bones
+// 10. Create the 8 carpal bones
 const carpalPositions = [
   [-0.38, -0.95, 0],
   [-0.15, -1.05, 0],
@@ -105,13 +114,13 @@ carpalPositions.forEach(position => {
   hand.add(carpal)
 })
 
-// 8. Create the 5 metacarpal bones
+// 11. Create the 5 metacarpal bones
 const metacarpals = [
-  [[-0.48, -0.95, 0], [-0.95, -0.35, 0]], // Thumb
-  [[-0.38, -0.95, 0], [-0.65, -0.10, 0]], // Index
-  [[-0.12, -1.05, 0], [-0.20, 0.00, 0]],  // Middle
-  [[0.12, -1.05, 0], [0.25, -0.10, 0]],   // Ring
-  [[0.34, -0.95, 0], [0.65, -0.25, 0]]    // Little
+  [[-0.48, -0.95, 0], [-0.95, -0.35, 0]],
+  [[-0.38, -0.95, 0], [-0.65, -0.10, 0]],
+  [[-0.12, -1.05, 0], [-0.20, 0.00, 0]],
+  [[0.12, -1.05, 0], [0.25, -0.10, 0]],
+  [[0.34, -0.95, 0], [0.65, -0.25, 0]]
 ]
 
 metacarpals.forEach(([start, end]) => {
@@ -121,16 +130,16 @@ metacarpals.forEach(([start, end]) => {
   )
 })
 
-// 9. Create the 14 phalanges
+// 12. Create the 14 phalanges
 const fingers = [
-  // Thumb: 2 bones
+  // Thumb
   [
     [-0.95, -0.35, 0],
     [-1.22, 0.05, 0],
     [-1.40, 0.35, 0]
   ],
 
-  // Index: 3 bones
+  // Index finger
   [
     [-0.65, -0.10, 0],
     [-0.78, 0.35, 0],
@@ -138,7 +147,7 @@ const fingers = [
     [-0.90, 1.00, 0]
   ],
 
-  // Middle: 3 bones
+  // Middle finger
   [
     [-0.20, 0.00, 0],
     [-0.20, 0.45, 0],
@@ -146,7 +155,7 @@ const fingers = [
     [-0.20, 1.15, 0]
   ],
 
-  // Ring: 3 bones
+  // Ring finger
   [
     [0.25, -0.10, 0],
     [0.30, 0.32, 0],
@@ -154,7 +163,7 @@ const fingers = [
     [0.37, 0.95, 0]
   ],
 
-  // Little finger: 3 bones
+  // Little finger
   [
     [0.65, -0.25, 0],
     [0.76, 0.12, 0],
@@ -177,10 +186,10 @@ fingers.forEach(points => {
   })
 })
 
-// 10. Add wrist joint
+// 13. Add wrist joint
 createJoint(new THREE.Vector3(0, -1.3, 0), 0.12)
 
-// 11. Animation loop
+// 14. Animation loop
 function animate() {
   requestAnimationFrame(animate)
 
@@ -190,7 +199,7 @@ function animate() {
 
 animate()
 
-// 12. Responsive window resizing
+// 15. Responsive window resizing
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight
   camera.updateProjectionMatrix()
