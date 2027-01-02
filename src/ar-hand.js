@@ -11,14 +11,22 @@ function mapLandmarkToThree(landmark) {
   )
 }
 
-// 2. MediaPipe hand connections
+// 2. Anatomical finger bone connections
 const HAND_CONNECTIONS = [
+  // Thumb
   [0, 1], [1, 2], [2, 3], [3, 4],
+
+  // Index finger
   [0, 5], [5, 6], [6, 7], [7, 8],
-  [5, 9], [9, 10], [10, 11], [11, 12],
-  [9, 13], [13, 14], [14, 15], [15, 16],
-  [13, 17], [17, 18], [18, 19], [19, 20],
-  [0, 17]
+
+  // Middle finger
+  [0, 9], [9, 10], [10, 11], [11, 12],
+
+  // Ring finger
+  [0, 13], [13, 14], [14, 15], [15, 16],
+
+  // Little finger
+  [0, 17], [17, 18], [18, 19], [19, 20]
 ]
 
 // 3. Create basic webpage elements
@@ -69,7 +77,9 @@ const directionalLight = new THREE.DirectionalLight(0xffffff, 2)
 directionalLight.position.set(3, 5, 5)
 scene.add(directionalLight)
 
-// 6. Create 21 joints
+
+// 6. Create 21 anatomical joints
+
 const jointMaterial = new THREE.MeshStandardMaterial({
   color: 0x00d9ff,
   roughness: 0.4
@@ -78,14 +88,32 @@ const jointMaterial = new THREE.MeshStandardMaterial({
 const joints = []
 
 for (let i = 0; i < 21; i++) {
-  const geometry = new THREE.SphereGeometry(0.055, 16, 16)
+
+  // Larger joints around wrist and palm
+  let radius = 0.045
+
+  if ([0, 1, 5, 9, 13, 17].includes(i)) {
+    radius = 0.075
+  }
+
+  // Smaller fingertips
+  if ([4, 8, 12, 16, 20].includes(i)) {
+    radius = 0.04
+  }
+
+  const geometry = new THREE.SphereGeometry(
+    radius,
+    16,
+    16
+  )
+
   const joint = new THREE.Mesh(geometry, jointMaterial)
 
   scene.add(joint)
   joints.push(joint)
 }
 
-// 7. Create 21 connecting bones
+// 7. Create connecting bones
 const boneMaterial = new THREE.MeshStandardMaterial({
   color: 0xe8d5b5,
   roughness: 0.7
@@ -93,8 +121,21 @@ const boneMaterial = new THREE.MeshStandardMaterial({
 
 const bones = []
 
-HAND_CONNECTIONS.forEach(() => {
-  const geometry = new THREE.CylinderGeometry(0.025, 0.025, 1, 8)
+HAND_CONNECTIONS.forEach(([startIndex, endIndex]) => {
+
+  // Thicker segments for palm connections
+  const isMetacarpal = startIndex === 0
+
+  const topRadius = isMetacarpal ? 0.055 : 0.035
+  const bottomRadius = isMetacarpal ? 0.065 : 0.045
+
+  const geometry = new THREE.CylinderGeometry(
+    topRadius,
+    bottomRadius,
+    1,
+    12
+  )
+
   const bone = new THREE.Mesh(geometry, boneMaterial)
 
   scene.add(bone)
